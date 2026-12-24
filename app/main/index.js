@@ -5,8 +5,9 @@ const {
 } = require('electron');
 const fs = require('fs');
 const path = require('path');
-// 开发运行时把 Chromium 缓存也固定到项目内 data/，避免写入 C 盘 AppData
-if (!app.isPackaged) app.setPath('userData', path.join(__dirname, '..', '..', 'data', 'electron'));
+// 开发/打包运行时都把用户数据与 Chromium 缓存固定到程序所在目录的 data/，避免写入 C 盘 AppData
+const APP_ROOT = app.isPackaged ? path.dirname(process.execPath) : path.join(__dirname, '..', '..');
+app.setPath('userData', path.join(APP_ROOT, 'data', 'electron'));
 
 // 单实例锁：重复双击快捷方式时只唤起已有窗口，不再生成第二个托盘图标与检测进程
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
