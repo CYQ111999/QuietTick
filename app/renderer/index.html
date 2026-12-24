@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>静刻 QuietTick</title>
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/pages.css">
+  <link rel="stylesheet" href="./css/reward.css">
+  <script type="importmap">
+    { "imports": { "@mediapipe/tasks-vision": "./vendor/vision_bundle.mjs" } }
+  </script>
+</head>
+<body>
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">静刻</div>
+        <div class="brand-sub">QuietTick</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="monitor"><span data-icon="monitor"></span><span>实时监控</span></button>
+      <button class="nav-item" data-page="history"><span data-icon="history"></span><span>历史记录</span></button>
+      <button class="nav-item" data-page="stats"><span data-icon="stats"></span><span>数据统计</span></button>
+      <button class="nav-item" data-page="motivation"><span data-icon="flame"></span><span>打卡激励</span></button>
+      <button class="nav-item" data-page="settings"><span data-icon="settings"></span><span>设置</span></button>
+      <button class="nav-item" data-page="help"><span data-icon="help"></span><span>帮助</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="side-note"><span class="dot-good"></span>数据只存在这台电脑</div>
+      <div class="version" id="version">v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <h1 id="pageTitle">实时监控</h1>
+        <span class="page-desc" id="pageDesc"></span>
+      </div>
+      <div class="top-right">
+        <div class="live-chip" id="liveChip"><span class="pulse"></span><span id="liveText">未开始</span></div>
+        <button class="icon-btn" id="paletteBtn" title="命令面板（⌘K）"><span data-icon="command"></span></button>
+        <button class="icon-btn" id="themeBtn" title="切换外观"><span id="themeIcon" data-icon="moon"></span></button>
+        <button class="icon-btn" id="openDataBtn" title="打开数据目录"><span data-icon="folder"></span></button>
+        <div class="win-btns" id="winBtns">
+          <button class="win-btn" data-win="minimize" title="最小化">–</button>
+          <button class="win-btn" data-win="maximize" title="最大化">□</button>
+          <button class="win-btn close" data-win="close" title="关闭">×</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ============ 实时监控 ============ -->
+      <section class="page active" id="page-monitor">
+        <div class="monitor-grid">
+          <div class="monitor-left">
+            <div class="card camera-card">
+              <div class="card-head">
+                <h2>画面</h2>
+                <div class="head-actions">
+                  <label class="mini-switch"><input type="checkbox" id="mirrorChk" checked><i class="track"></i><span>镜像</span></label>
+                  <label class="mini-switch"><input type="checkbox" id="blurChk"><i class="track"></i><span>模糊</span></label>
+                  <label class="mini-switch"><input type="checkbox" id="landmarkChk"><i class="track"></i><span>关键点</span></label>
+                </div>
+              </div>
+              <div class="video-wrap" id="videoWrap">
+                <video id="video" autoplay playsinline muted></video>
+                <canvas id="overlay"></canvas>
+                <div class="viewfinder"><i></i><i></i><i></i><i></i></div>
+                <div class="video-placeholder" id="videoPlaceholder">
+                  <span class="ph-icon" data-icon="camera"></span>
+                  <strong>摄像头未启动</strong>
+                  <p>点「开始监测」，系统会询问摄像头权限</p>
+                </div>
+                <div class="cam-badge" id="camBadge"><span class="dot"></span>本地处理</div>
+              </div>
+              <div class="camera-actions">
+                <button class="btn primary" id="startBtn"><span data-icon="play"></span><span class="btn-text">开始监测</span></button>
+                <div class="seg mode-seg" id="modeSeg" title="切换判定模式">
+                  <button class="seg-btn active" data-mode="homework"><span data-icon="pen"></span>写作业模式</button>
+                  <button class="seg-btn" data-mode="work"><span data-icon="monitor"></span>工作模式</button>
+                </div>
+              </div>
+              <div class="mode-hint" id="modeHint"><span data-icon="pen"></span><span>请露出手部：低头书写、思考都算学习，只有出现手机并使用才计入。</span></div>
+              <div class="tip-line" id="monitorTip">静音模式 · 摄像头请拍到桌面与手部；画面只在本机处理。</div>
+            </div>
+
+            <div class="card focus-card">
+              <div class="card-head">
+                <h2>今日有效学习</h2>
+                <span class="muted" id="studyDone">摄像头计算 · 扣除手机与离席</span>
+              </div>
+              <div class="focus-body">
+                <div class="ring">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                    <circle class="ring-fg" id="studyRing" cx="60" cy="60" r="52"/>
+                  </svg>
+                  <div class="ring-text">
+                    <strong id="studyTime">0 分</strong>
+                    <small id="studyTarget">目标 120 分</small>
+                  </div>
+                </div>
+                <div class="focus-side">
+                  <div class="focus-break" id="studyPhone">今日手机 0 次 · 0 秒</div>
+                  <div class="motiv-mini" id="motivMini">连续打卡 0 天 · 今日任务 0/6</div>
+                  <div class="focus-break" id="studyCheer">静音模式 · 仅右下角弹窗，无声音</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="monitor-side">
+            <div class="card status-card">
+              <div class="card-head"><h2>当前状态</h2><div class="head-actions"><span class="muted" id="fpsText">— FPS</span><button class="link-btn" data-page="settings">功能开关</button></div></div>
+              <div class="status-hero">
+                <span class="state-dot" id="statusDot"></span>
+                <div>
+                  <div class="status-label" id="statusLabel">等待开始</div>
+                  <div class="status-sub" id="statusSub">开启监测后实时判定</div>
+                </div>
+              </div>
+              <div class="confidence-row">
+                <span>置信度</span>
+                <div class="bar"><div id="confBar" style="width:0%"></div></div>
+                <span id="confText">0%</span>
+              </div>
+              <div class="metric-grid">
+                <div class="metric"><span><i class="ico metric-ico" data-icon="check"></i>今日有效学习</span><strong id="mStudy">0.0 分</strong></div>
+                <div class="metric metric-phone"><span><i class="ico metric-ico" data-icon="phone"></i>今日手机次数</span><strong id="mPhoneCount">0</strong></div>
+                <div class="metric metric-phone"><span><i class="ico metric-ico" data-icon="clock"></i>今日手机时长</span><strong id="mPhoneTime">0 秒</strong></div>
+                <div class="metric"><span><i class="ico metric-ico" data-icon="eye"></i>今日在位率</span><strong id="mFocus">--</strong></div>
+                <div class="metric"><span><i class="ico metric-ico" data-icon="activity"></i>本次时长</span><strong id="mDuration">0 分</strong></div>
+                <div class="metric"><span><i class="ico metric-ico" data-icon="bolt"></i>连续在位</span><strong id="mStreak">0 分</strong></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>今日时间线</h2><span class="muted" id="timelineRange">—</span></div>
+              <div class="timeline" id="timeline"><div class="timeline-empty">今天还没有提醒记录</div></div>
+              <div class="timeline-legend" id="timelineLegend"></div>
+            </div>
+
+            <div class="card log-card">
+              <div class="card-head"><h2>最近提醒</h2><button class="link-btn" data-page="history">全部记录</button></div>
+              <div id="recentLog" class="recent-log"><div class="empty-mini">暂无记录</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 历史记录 ============ -->
+      <section class="page" id="page-history">
+        <div class="card full-card">
+          <div class="card-head">
+            <h2>提醒历史</h2>
+            <div class="head-actions">
+              <div class="search">
+                <span data-icon="search"></span>
+                <input id="historySearch" class="input" placeholder="搜索状态或备注">
+              </div>
+              <select id="historyFilter" class="select small"><option value="all">全部状态</option></select>
+              <select id="historyDays" class="select small"><option value="7">最近 7 天</option><option value="30">最近 30 天</option><option value="0">全部</option></select>
+              <button class="btn tiny" id="exportCsv"><span data-icon="download"></span>导出 CSV</button>
+              <button class="btn tiny danger" id="clearHistory">清空</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="historyTable">
+              <thead><tr><th>时间</th><th>状态</th><th>持续</th><th>严重度</th><th>抓拍</th><th>备注</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="historySummary" class="muted"></span>
+            <div class="pager"><button class="btn tiny" id="prevPage">上一页</button><span id="pageInfo">1/1</span><button class="btn tiny" id="nextPage">下一页</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 数据统计 ============ -->
+      <section class="page" id="page-stats">
+        <div class="card goal-card">
+          <div class="goal-head">
+            <div>
+              <h2>每日有效学习时长</h2>
+              <span class="muted" id="goalText">今日 0 分钟 / 目标 120 分钟</span>
+            </div>
+            <strong id="goalValue">0 分</strong>
+          </div>
+          <div class="goal-bar"><div id="goalBar" style="width:0%"></div><i id="goalMark" style="left:100%"></i></div>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card"><span>今日有效学习</span><strong id="sStudy">0 分</strong><small>扣除手机与离席</small></div>
+          <div class="stat-card"><span>今日手机次数</span><strong id="sPhoneCount">0 次</strong><small>拿起手机次数</small></div>
+          <div class="stat-card"><span>今日手机时长</span><strong id="sPhoneTime">0 分</strong><small>累计看手机时间</small></div>
+          <div class="stat-card"><span>近 7 天日均学习</span><strong id="sWeek">0 分</strong><small>有效学习时长</small></div>
+          <div class="stat-card"><span>连续达标</span><strong id="sDays">0 天</strong><small>达到每日学习目标</small></div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card wide">
+            <div class="card-head"><h2>近 7 天有效学习时长</h2><span class="muted">分钟 · 每日目标线</span></div>
+            <canvas id="studyChart" height="220"></canvas>
+          </div>
+          <div class="card wide">
+            <div class="card-head"><h2>近 7 天手机使用</h2><span class="muted">分钟 · 目标尽量下降</span></div>
+            <canvas id="phoneChart" height="200"></canvas>
+            <div class="week-summary" id="weekSummary"></div>
+          </div>
+          <div class="card"><div class="card-head"><h2>今日时段对比</h2><span class="muted">学习 vs 手机</span></div><canvas id="hourChart" height="220"></canvas></div>
+          <div class="card"><div class="card-head"><h2>离开与手机分布</h2><span class="muted">今日</span></div><canvas id="typeChart" height="220"></canvas></div>
+          <div class="card wide">
+            <div class="card-head"><h2>今日手机使用明细</h2><span class="muted" id="phoneLogSummary">共 0 次</span></div>
+            <div id="phoneLog" class="recent-log"><div class="empty-mini">今天还没拿起手机</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 打卡激励 ============ -->
+      <section class="page" id="page-motivation">
+        <div class="card motiv-total">
+          <div class="motiv-total-main">
+            <div class="motiv-total-kicker">累计总专注时长 · 每一刻都算数</div>
+            <div class="motiv-total-num"><strong id="vCumulative">0</strong><span id="vCumulativeUnit">小时</span></div>
+            <div class="motiv-total-sub" id="vCumulativeSub">今日 +0 分 · 开始监测后自动累计</div>
+          </div>
+          <div class="motiv-total-side">
+            <div class="motiv-level" id="vTotalStudy">Lv.1 启程者</div>
+            <div class="goal-bar"><div id="vCumulativeBar" style="width:0%"></div></div>
+            <div class="muted" id="vCumulativeNext">距离下一里程碑还差 100 分钟</div>
+          </div>
+        </div>
+
+        <div class="card motiv-hero">
+          <div class="motiv-streak">
+            <div class="streak-num"><strong id="vStreak">0</strong><span>天</span></div>
+            <div class="streak-copy">
+              <h2 id="vStreakTitle">连续打卡</h2>
+              <p id="vCheer">从第一轮 25 分钟开始，攒下你的第一个打卡。</p>
+            </div>
+          </div>
+          <div class="motiv-today">
+            <div class="motiv-today-head"><span id="vCheckStatus">今日未打卡</span><strong id="vCheckProgress">0 / 60 分</strong></div>
+            <div class="goal-bar"><div id="vCheckBar" style="width:0%"></div><i id="vCheckMark" style="left:100%"></i></div>
+            <div class="muted" id="vCheckHint" style="margin-top:8px">再专注 60 分钟完成今日打卡</div>
+          </div>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card"><span>累计打卡</span><strong id="vTotalDays">0 天</strong><small>最长连续 <b id="vLongest">0</b> 天</small></div>
+          <div class="stat-card"><span>专注段位</span><strong id="vTotalHours">Lv.1</strong><small>累计能量 <b id="vTotalXp">0</b></small></div>
+          <div class="stat-card"><span>累计手机时长</span><strong id="vTotalPhone">0 分</strong><small>共 <b id="vTotalPhoneCount">0</b> 次拿起</small></div>
+          <div class="stat-card"><span>无手机日</span><strong id="vCleanDays">0 天</strong><small>打卡且手机 0 次</small></div>
+        </div>
+
+        <div class="motiv-grid">
+          <div class="card">
+            <div class="card-head"><h2>今日任务</h2><span class="muted" id="vMissionCount">0 / 6 完成</span></div>
+            <div id="vMissions" class="mission-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>坚持日历</h2><span class="muted">近 8 周 · 颜色越深学得越久</span></div>
+            <div id="vCalendar" class="checkin-calendar"></div>
+            <div class="calendar-legend"><span>少</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>多</span><span class="muted checkin-tick">✓ 已打卡</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>成就徽章</h2><span class="muted" id="vBadgeCount">0 / 14 解锁</span></div>
+          <div id="vBadges" class="badge-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ 设置 ============ -->
+      <section class="page" id="page-settings">
+        <div class="tabs" id="settingsTabs">
+          <button class="tab active" data-tab="detect">检测</button>
+          <button class="tab" data-tab="alerts">提醒</button>
+          <button class="tab" data-tab="motivation">打卡激励</button>
+          <button class="tab" data-tab="appearance">外观</button>
+          <button class="tab" data-tab="data">通用与数据</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="detect">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-head"><h2>模式开关</h2><span class="muted">按需关闭功能</span></div>
+              <div class="hint-box">产品只关心手机使用：<b>学习 / 工作时长 = 监测总时长 − 手机时长 − 离开时长</b>。不评价坐姿。<br>写作业模式：引导露出手部，低头书写与思考都算学习，仅露出手机并使用才计入；工作模式：持续高度低头 ≥10 秒按疑似用手机计入。</div>
+              <div class="row" style="margin-top:12px"><span class="row-text"><strong><span data-icon="pen"></span>写作业模式</strong><small>引导露出手部，书写与思考都算学习，仅露出手机才计入</small></span><label class="switch"><input type="checkbox" id="homeworkMode"><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong><span data-icon="userOff"></span>离席检测</strong><small>关闭后不再扣除离开时长，只扣手机</small></span><label class="switch"><input type="checkbox" id="awayEnabled"><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong><span data-icon="bell"></span>桌面静默弹窗</strong><small>离席与开始用手机时右下角轻提示，无声音</small></span><label class="switch"><input type="checkbox" data-alert="popup"><i class="track"></i></label></div>
+              <div id="thresholdFields" style="margin-top:14px"></div>
+              <button class="btn wide" id="resetThresholds">恢复默认阈值</button>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>摄像头</h2></div>
+              <div class="field"><label>摄像头设备</label><select id="cameraSelect" class="select"><option value="">默认摄像头</option></select></div>
+              <div class="field-row">
+                <div class="field"><label>分辨率</label><select id="resolution" class="select"><option value="640x480">640 × 480</option><option value="1280x720">1280 × 720</option></select></div>
+                <div class="field"><label>检测帧率</label><input id="fps" class="input" type="number" min="5" max="30"></div>
+              </div>
+              <div class="row"><span class="row-text"><strong>画面镜像</strong><small>像照镜子一样</small></span><label class="switch"><input type="checkbox" id="mirrorSetting"><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong>显示关键点</strong><small>调试时查看识别框与眼部点位</small></span><label class="switch"><input type="checkbox" id="showLandmarks"><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong>画面模糊</strong><small>预览打码，识别不受影响</small></span><label class="switch"><input type="checkbox" id="blurSetting"><i class="track"></i></label></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="alerts">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-head"><h2>静音模式</h2><span class="muted">恒定开启</span></div>
+              <div class="hint-box">为工作室环境设计：<b>绝对不发声音、不弹系统通知</b>。所有提醒仅以右下角静默卡片呈现，不抢焦点、不响警报。</div>
+              <div class="row" style="margin-top:12px"><span class="row-text"><strong>桌面静默弹窗</strong><small>右下角轻量卡片，无声音</small></span><label class="switch"><input type="checkbox" data-alert="popup"><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong>提示音</strong><small>已锁定关闭</small></span><label class="switch"><input type="checkbox" disabled checked><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong>系统通知</strong><small>已锁定关闭</small></span><label class="switch"><input type="checkbox" disabled><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong>开始用手机时弹窗</strong><small>仅弹一次，计入时长后自动消失</small></span><label class="switch"><input type="checkbox" id="phonePopupOnStart"><i class="track"></i></label></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2><span data-icon="phone"></span>手机检测</h2><span class="muted">本地物体识别</span></div>
+              <div class="row"><span class="row-text"><strong>启用手机检测</strong><small>统计次数与累计时长</small></span><label class="switch"><input type="checkbox" id="phoneEnabled"><i class="track"></i></label></div>
+              <div class="field" style="margin-top:14px"><label>强命中置信度 <span class="muted">· 达到即判为手机</span></label><input id="phoneConfidence" class="input" type="number" min="0.2" max="0.9" step="0.05"><small class="hint">默认 0.35；调低更灵敏，调高更保守</small></div>
+              <div class="field"><label>弱命中置信度 <span class="muted">· 连续帧确认后才计入</span></label><input id="phoneWeakConfidence" class="input" type="number" min="0.15" max="0.6" step="0.02"><small class="hint">默认 0.22；配合几何约束与相邻帧确认，避免把遥控器/书本误判为手机</small></div>
+              <div class="field"><label>开始计时判定（毫秒）</label><input id="phoneHoldMs" class="input" type="number" min="100" max="3000" step="50"><small class="hint">手机在画面中持续多久算作一次使用，默认 350</small></div>
+              <div class="field"><label>结束宽限（毫秒）</label><input id="phoneGraceMs" class="input" type="number" min="500" max="10000" step="500"><small class="hint">手机移出画面多久结束本次计时，默认 3500，避免短暂晃动断段</small></div>
+              <div class="field"><label>检测频率（每 N 帧）</label><input id="phoneSampleEvery" class="input" type="number" min="1" max="10"><small class="hint">默认 1（每帧检测）；数值越大 CPU 占用越低、召回越差</small></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>离席提醒频率</h2><span class="muted">仅静默弹窗</span></div>
+              <div class="field"><label>同类提醒冷却（秒）</label><input id="cooldown" class="input" type="number" min="0" max="600"></div>
+              <div class="field"><label>每小时最多提醒</label><input id="maxPerHour" class="input" type="number" min="1" max="200"></div>
+              <div class="field"><label>稍后提醒（分钟）</label><input id="snooze" class="input" type="number" min="1" max="60"><small class="hint">按 S 键可快速稍后提醒</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="motivation">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-head"><h2>打卡规则</h2><span class="muted">自动判定</span></div>
+              <div class="field"><label>每日打卡门槛（有效学习分钟）</label><input id="checkInMinutes" class="input" type="number" min="5" max="600"><small class="hint">当天有效学习达到该时长即自动打卡，计入连续天数</small></div>
+              <div class="field"><label>每日有效学习时长目标（分钟）</label><input id="goalStudyMinutes" class="input" type="number" min="10" max="960"><small class="hint">用于统计页目标进度、今日环形进度与「达成目标」任务</small></div>
+              <div class="field"><label>每日手机时长上限（分钟）</label><input id="phoneLimitMin" class="input" type="number" min="1" max="300"><small class="hint">用于「手机自控」任务与「全勤圆满」徽章</small></div>
+              <div class="hint-box">全部任务与成就<b>只依据摄像头计算出的有效学习时长与手机数据</b>自动结算，无独立计时器，无需手动勾选，也不改变检测逻辑。</div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>激励反馈</h2><span class="muted">静音</span></div>
+              <div class="row"><span class="row-text"><strong>里程碑静默弹窗</strong><small>打卡完成、解锁徽章时右下角轻提示</small></span><label class="switch"><input type="checkbox" id="motivationPopup"><i class="track"></i></label></div>
+              <div class="hint-box">依然遵守绝对静音红线：不发声、不弹系统通知、不抢焦点。关闭后仍可在「打卡激励」页查看全部进度。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="appearance">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-head"><h2>外观</h2></div>
+              <div class="field"><label>主题</label>
+                <div class="seg" id="themeSeg">
+                  <button class="seg-btn" data-theme-mode="system">跟随系统</button>
+                  <button class="seg-btn" data-theme-mode="light">浅色</button>
+                  <button class="seg-btn" data-theme-mode="dark">深色</button>
+                </div>
+              </div>
+              <div class="hint-box">也可以点右上角的月亮 / 太阳图标快速切换。</div>
+              <div class="field" style="margin-top:14px"><label>语言 / Language</label>
+                <div class="seg" id="languageSeg">
+                  <button class="seg-btn" data-lang="zh">中文</button>
+                  <button class="seg-btn" data-lang="en">English</button>
+                </div>
+              </div>
+              <div class="hint-box">切换后立即生效，选择会保存在本机配置中。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="data">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-head"><h2>通用</h2></div>
+              <div class="row"><span class="row-text"><strong>开机自动启动</strong><small>登录系统后后台运行</small></span><label class="switch"><input type="checkbox" id="autoStart"><i class="track"></i></label></div>
+              <div class="row"><span class="row-text"><strong>关闭时最小化到托盘</strong><small>不退出，继续监测</small></span><label class="switch"><input type="checkbox" id="closeToTray"><i class="track"></i></label></div>
+              <div class="field" style="margin-top:14px"><label>明细数据保留天数</label><input id="detailRetentionDays" class="input" type="number" min="1" max="365"><small class="hint">手机逐次明细、异常事件、时段分布与抓拍快照只保留这么久</small></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>数据</h2></div>
+              <div class="btn-row">
+                <button class="btn" id="openDataDir"><span data-icon="folder"></span>打开数据目录</button>
+                <button class="btn danger" id="resetAll">恢复全部默认</button>
+              </div>
+              <div class="hint-box">应用运行时不发起任何网络请求。人脸 / 姿态模型、训练图片、模型文件全部保存在本机用户数据目录，不会自动删除你主动采集的资产。</div>
+            </div>
+            <div class="card wide">
+              <div class="card-head"><h2>分层存储与定期清理</h2><span class="muted">明细 → 日摘要 → 月度平均</span></div>
+              <div class="settings-grid" style="margin-bottom:12px">
+                <div class="field"><label>日摘要保留天数</label><input id="summaryRetentionDays" class="input" type="number" min="8" max="3650"><small class="hint">超过明细期后只留每日汇总数值；再超期则折叠为月度平均</small></div>
+                <div class="row" style="align-self:end"><span class="row-text"><strong>自动定期清理</strong><small>启动时及每 6 小时清理一次明细文件</small></span><label class="switch"><input type="checkbox" id="autoCleanup"><i class="track"></i></label></div>
+              </div>
+              <div id="storageOverview" class="storage-overview">正在读取存储概览…</div>
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn" id="refreshStorage">刷新概览</button>
+                <button class="btn" id="cleanupNow">立即清理旧明细</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 帮助 ============ -->
+      <section class="page" id="page-help">
+        <div class="help-wrap">
+          <div class="card help-hero">
+            <div class="hero-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div>
+              <h2>静刻 QuietTick · 安静专注统计</h2>
+              <p>摄像头本地识别手机使用与离开，重点统计手机次数与累计时长；<b>学习 / 工作时长 = 总时长 − 手机 − 离开</b>。不评价坐姿，拿笔书写与思考都算学习。<b>全程静音，仅右下角静默弹窗</b>；画面从不出本机。</p>
+            </div>
+          </div>
+
+          <div class="help-grid">
+            <div class="card">
+              <div class="card-head"><h2>快速上手</h2></div>
+              <ol class="steps">
+                <li><b>允许摄像头权限</b>——首次点「开始监测」时系统弹窗，点允许。</li>
+                <li><b>选模式</b>——写作业模式（默认）：露出手部，低头书写/思考都不算玩手机，只有出现手机并使用才计入；工作模式：持续高度低头 ≥10 秒按疑似用手机计入。</li>
+                <li><b>开始监测</b>——切到其他页面或隐藏窗口，监测不会中断。</li>
+                <li><b>按需关闭功能</b>——在「设置 · 模式开关」里可关离席检测、静默弹窗或手机检测。</li>
+              </ol>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>它能识别什么</h2></div>
+              <div class="state-help" id="stateHelp"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>快捷键</h2></div>
+              <div class="shortcuts" id="shortcutList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>隐私</h2></div>
+              <div class="qa">
+                <div><b>会联网吗？</b><p>不会。运行时零网络请求；模型资源只在安装时下载一次到本机。</p></div>
+                <div><b>图片存在哪？</b><p>用户数据目录下的 dataset/images 与 snapshots 文件夹，可随时在设置里打开。</p></div>
+                <div><b>手机漏判 / 误判？</b><p>保证桌面与手部在画面内、光线充足；在「设置 · 手机检测」里微调强/弱命中置信度。</p></div>
+                <div><b>摄像头被占用？</b><p>关闭其他视频软件（会议、录屏），再重启监测。</p></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>关于</h2></div>
+              <div class="about-text" id="aboutText">静刻 QuietTick</div>
+              <div class="about-text muted">Electron + MediaPipe FaceLandmarker + 本地手机物体检测</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 命令面板 -->
+<div class="palette-backdrop" id="paletteBackdrop" hidden>
+  <div class="palette" role="dialog" aria-modal="true">
+    <div class="palette-input">
+      <span data-icon="search"></span>
+      <input id="paletteInput" placeholder="输入命令或页面名称…" autocomplete="off" spellcheck="false">
+    </div>
+    <ul class="palette-list" id="paletteList"></ul>
+    <div class="palette-foot">↑↓ 选择 · ↵ 执行 · esc 关闭</div>
+  </div>
+</div>
+
+<!-- 结束监测后的战报奖励 -->
+<div class="reward-backdrop" id="rewardBackdrop" hidden>
+  <div class="reward-card" role="dialog" aria-modal="true" aria-label="本段专注战报">
+    <div class="reward-confetti" id="rewardConfetti"></div>
+    <button class="reward-close" id="rewardClose" title="收下奖励"><span data-icon="x"></span></button>
+    <div class="reward-hero">
+      <div class="reward-kicker" id="rewardKicker">本段监测战报 · 已结算</div>
+      <div class="reward-medal"><span class="grade-letter" id="rewardGrade">S</span></div>
+      <div class="reward-title" id="rewardTitle">心流大师</div>
+      <div class="reward-tag" id="rewardTag">零打扰 · 满状态</div>
+      <div class="reward-headline" id="rewardHeadline"></div>
+      <div class="reward-detail" id="rewardDetail"></div>
+    </div>
+    <div class="reward-body">
+      <div class="reward-power" id="rewardPower">
+        <div class="reward-power-head"><span>累计总专注时长</span><strong id="rewardPowerGain">+0 分</strong></div>
+        <div class="reward-power-num"><span id="rewardTotalBefore">0</span><em>→</em><strong id="rewardTotalAfter">0</strong><small id="rewardTotalUnit">分钟</small></div>
+        <div class="reward-power-foot" id="rewardPowerFoot">每一刻都算数</div>
+      </div>
+      <div class="reward-stats">
+        <div class="reward-stat"><span>本段有效专注</span><strong id="rewardStudy">0 分</strong></div>
+        <div class="reward-stat"><span>手机使用</span><strong id="rewardPhone">0 次 · 0 秒</strong></div>
+        <div class="reward-stat"><span>专注占比</span><strong id="rewardQuality">0%</strong></div>
+      </div>
+      <div class="reward-levelup" id="rewardLevelUp" hidden></div>
+      <div class="reward-xp">
+        <div class="reward-xp-head"><span id="rewardLevel">Lv.1 启程者</span><strong id="rewardXp">+0 能量</strong></div>
+        <div class="reward-xp-bar"><i id="rewardXpBar"></i></div>
+        <div class="reward-xp-foot" id="rewardXpFoot"></div>
+      </div>
+      <div class="reward-chips" id="rewardChips"></div>
+      <div class="reward-badges" id="rewardBadges" hidden>
+        <div class="reward-badges-title">本段新解锁成就</div>
+        <div class="reward-badge-row" id="rewardBadgeRow"></div>
+      </div>
+      <div class="reward-next" id="rewardNext"></div>
+    </div>
+    <div class="reward-actions">
+      <button class="btn" id="rewardGoMotivation">查看打卡激励</button>
+      <button class="btn primary" id="rewardClaim">收下奖励</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全局提示 -->
+<div class="toast-stack" id="toastStack"></div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+/* ============ 结束监测后的「领取战报」弹层 ============ */
+.reward-backdrop{
+  position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;
+  background:rgba(12,13,16,.44);backdrop-filter:blur(4px);padding:20px;
+}
+.reward-backdrop[hidden]{display:none}
+.reward-card{
+  position:relative;width:520px;max-width:100%;max-height:calc(100vh - 40px);overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow-pop);animation:rewardPop .32s cubic-bezier(.2,.9,.25,1.05);
+}
+@keyframes rewardPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+
+.reward-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:18px}
+.reward-confetti i{
+  position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;opacity:0;
+  animation:rewardFall 2.4s ease-out forwards;
+}
+@keyframes rewardFall{
+  0%{opacity:0;transform:translateY(0) rotate(0)}
+  12%{opacity:.85}
+  100%{opacity:0;transform:translateY(340px) rotate(420deg)}
+}
+
+.reward-close{
+  position:absolute;top:14px;right:14px;z-index:2;width:28px;height:28px;border:0;border-radius:8px;
+  background:transparent;color:var(--ink-3);cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.reward-close:hover{background:var(--hover);color:var(--ink)}
+.reward-close .ico{width:15px;height:15px}
+
+.reward-hero{
+  position:relative;padding:30px 28px 26px;text-align:center;overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+.reward-hero::before{
+  content:"";position:absolute;inset:0;background:var(--reward-accent,#0E7C5A);opacity:.075;pointer-events:none;
+}
+.reward-hero::after{
+  content:"";position:absolute;left:50%;top:-120px;width:340px;height:340px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(circle,var(--reward-accent,#0E7C5A),transparent 68%);opacity:.13;pointer-events:none;
+}
+.reward-hero>*{position:relative;z-index:1}
+.reward-kicker{font-size:11px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;font-weight:600}
+.reward-medal{
+  width:96px;height:96px;margin:16px auto 12px;border-radius:50%;
+  border:2px solid var(--reward-accent,#0E7C5A);
+  background:var(--panel);box-shadow:0 0 0 6px var(--panel),0 0 0 7px var(--line),0 8px 24px rgba(16,18,22,.08);
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.reward-medal::before{
+  content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed var(--reward-accent,#0E7C5A);opacity:.45;
+}
+.grade-letter{font-size:44px;font-weight:750;line-height:1;color:var(--reward-accent,#0E7C5A);letter-spacing:-.03em}
+.reward-title{font-size:21px;font-weight:700;letter-spacing:.02em;color:var(--ink)}
+.reward-tag{
+  display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;
+  color:var(--reward-accent,#0E7C5A);border:1px solid var(--reward-accent,#0E7C5A);opacity:.95;
+}
+.reward-headline{margin:16px auto 0;max-width:400px;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink)}
+.reward-detail{margin:6px auto 0;max-width:400px;font-size:12px;color:var(--ink-2);line-height:1.6}
+
+.reward-body{padding:20px 24px 18px}
+
+/* 累计总专注时长：游戏战力式数字跳动 */
+.reward-power{
+  padding:14px 16px;border:1px solid color-mix(in srgb,var(--reward-accent,#0E7C5A) 32%,var(--line));
+  border-radius:12px;background:linear-gradient(120deg,color-mix(in srgb,var(--reward-accent,#0E7C5A) 11%,var(--panel)),var(--panel-2));
+}
+.reward-power-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.reward-power-head strong{
+  font-size:12px;color:var(--reward-accent,#0E7C5A);padding:2px 8px;border-radius:999px;
+  background:color-mix(in srgb,var(--reward-accent,#0E7C5A) 14%,transparent);
+  font-variant-numeric:tabular-nums;
+}
+.reward-power-num{display:flex;align-items:baseline;gap:9px;margin-top:7px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.reward-power-num span{font-size:22px;font-weight:650}
+.reward-power-num em{font-style:normal;font-size:17px;opacity:.5}
+.reward-power-num strong{font-size:38px;line-height:1.05;font-weight:780;letter-spacing:-1px;color:var(--reward-accent,#0E7C5A)}
+.reward-power-num small{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.reward-power-foot{margin-top:6px;font-size:11px;color:var(--ink-3)}
+.counting{animation:countPulse .16s ease-in-out infinite alternate}
+@keyframes countPulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+.count-tick{animation:countTick .28s cubic-bezier(.2,1.3,.4,1)}
+@keyframes countTick{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.gain-pop{animation:gainPop .55s cubic-bezier(.2,1.4,.35,1) .18s both}
+@keyframes gainPop{0%{opacity:0;transform:translateY(6px) scale(.85)}65%{opacity:1;transform:translateY(-2px) scale(1.08)}100%{opacity:1;transform:none}}
+
+.reward-levelup{
+  margin-top:12px;padding:9px 12px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:700;
+  color:#fff;background:linear-gradient(90deg,var(--reward-accent,#0E7C5A),var(--warn));
+  animation:levelUp .7s cubic-bezier(.2,1.3,.4,1) .35s both;
+}
+.reward-levelup[hidden]{display:none}
+@keyframes levelUp{0%{opacity:0;transform:scale(.92)}70%{opacity:1;transform:scale(1.02)}100%{opacity:1;transform:none}}
+
+.reward-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reward-stat{
+  background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;text-align:center;
+}
+.reward-stat span{display:block;font-size:11px;color:var(--ink-3)}
+.reward-stat strong{display:block;margin-top:5px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+
+.reward-xp{margin-top:16px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.reward-xp-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+.reward-xp-head span{font-weight:600;color:var(--ink)}
+.reward-xp-head strong{color:var(--good);font-weight:700}
+.reward-xp-bar{height:7px;margin-top:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.reward-xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--good),var(--warn));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.reward-xp-foot{margin-top:7px;font-size:11px;color:var(--ink-3)}
+
+.reward-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.reward-chip{
+  font-size:11.5px;padding:4px 10px;border-radius:999px;background:var(--panel-2);
+  border:1px solid var(--line);color:var(--ink-2);font-weight:550;
+}
+.reward-chip:first-child{background:var(--good);border-color:var(--good);color:#fff}
+
+.reward-badges{margin-top:14px;padding:11px 12px;border:1px dashed var(--reward-accent,#0E7C5A);border-radius:11px;background:var(--panel-2)}
+.reward-badges-title{font-size:11px;color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.reward-badge-row{display:flex;flex-wrap:wrap;gap:8px}
+.reward-badge-item{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+}
+.reward-badge-item .ico{width:14px;height:14px;color:var(--reward-accent,#0E7C5A)}
+
+.reward-next{
+  margin-top:14px;padding:10px 12px;border-left:2px solid var(--reward-accent,#0E7C5A);
+  background:var(--panel-2);border-radius:0 8px 8px 0;font-size:12px;color:var(--ink-2);line-height:1.55;
+}
+.reward-actions{display:flex;gap:10px;justify-content:flex-end;padding:14px 24px 20px;border-top:1px solid var(--line)}
+.reward-actions .btn{min-width:112px}
+
+@media(prefers-reduced-motion:reduce){
+  .reward-card,.reward-confetti i,.counting,.count-tick,.gain-pop,.reward-levelup{animation:none!important}
+  .reward-xp-bar i{transition:none!important}
+}

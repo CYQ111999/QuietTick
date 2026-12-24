@@ -1,0 +1,127 @@
+{
+  "name": "quiet-tick",
+  "productName": "静刻 QuietTick",
+  "version": "1.9.0",
+  "description": "纯本地静音专注统计桌面应用：只关心手机使用与离开，累计有效专注时长，结束监测领取战报与专注能量，无声音无系统通知",
+  "main": "app/main/index.js",
+  "author": "小码同学 💻",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WangZiming-dev/FocusGuard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/WangZiming-dev/FocusGuard/issues"
+  },
+  "homepage": "https://github.com/WangZiming-dev/FocusGuard#readme",
+  "keywords": [
+    "electron",
+    "phone-detection",
+    "focus",
+    "homework",
+    "mediapipe",
+    "desktop-app",
+    "offline"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "bin\\QuietTick.cmd",
+    "dev": "bin\\QuietTick.cmd --dev",
+    "setup:assets": "node scripts/setup-assets.js",
+    "postinstall": "node scripts/setup-assets.js",
+    "check": "node scripts/check.js",
+    "test": "node scripts/test-quiet.js && node scripts/test-phone-vision.js && node scripts/test-motivation.js && node scripts/test-retention.js && node scripts/test-reward.js && node scripts/test-i18n.js",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.22",
+    "electron-store": "^8.2.0"
+  },
+  "devDependencies": {
+    "electron": "28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "local.quiettick.app",
+    "productName": "静刻 QuietTick",
+    "copyright": "Copyright © 2026 QuietTick",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources/icons"
+    },
+    "files": [
+      "app/**/*",
+      "runtime/node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/models",
+        "to": "fg-assets/models"
+      },
+      {
+        "from": "resources/wasm",
+        "to": "fg-assets/wasm"
+      },
+      {
+        "from": "resources/icons/quiet-tick-64.png",
+        "to": "fg-assets/tray.png"
+      }
+    ],
+    "asar": true,
+    "dmg": {
+      "background": "resources/icons/dmg-background.png",
+      "iconSize": 96,
+      "window": {
+        "x": 80,
+        "y": 60,
+        "width": 780,
+        "height": 520
+      },
+      "contents": [
+        {
+          "x": 198,
+          "y": 226
+        },
+        {
+          "x": 582,
+          "y": 226,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "resources/icons/icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "resources/icons/icon.ico",
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    },
+    "linux": {
+      "icon": "resources/icons/icon.png",
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
