@@ -1,7 +1,7 @@
 /**
  * 本地资源准备脚本（npm install 时自动执行一次）
  * 1. 把 @mediapipe/tasks-vision 的 WASM / bundle 复制到项目内
- * 2. 下载人脸 / 姿态 landmark 模型到 resources/models（仅此一次，运行时零联网）
+ * 2. 下载人脸 landmark 与手机检测模型到 resources/models（仅此一次，运行时零联网）
  * 资源缺失时应用会进入"引导模式"，不会崩溃。
  *
  * 用 Node 内置 https 下载，不依赖 curl，Windows 也能跑。
@@ -75,7 +75,6 @@ function copyVendor() {
 
 const MODELS = [
   { file: 'face_landmarker.task', path: '/face_landmarker/face_landmarker/float16/1/face_landmarker.task' },
-  { file: 'pose_landmarker_lite.task', path: '/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task' },
   // COCO 90 类含 cell phone，用于本地手机检测
   { file: 'efficientdet_lite0.tflite', path: '/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite' }
 ];

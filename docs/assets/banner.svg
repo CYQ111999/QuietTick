@@ -18,8 +18,8 @@
     <circle cx="48" cy="48" r="8" fill="#F7F5F0"/>
   </g>
   <text x="216" y="164" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="52" font-weight="700" fill="#16181D">静刻 QuietTick</text>
-  <text x="96" y="292" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="58" font-weight="700" fill="#16181D">只管手机，不管坐姿。</text>
-  <text x="96" y="364" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="30" fill="#4E545E">有效专注 = 监测总时长 − 手机时长 − 离开时长</text>
+  <text x="96" y="292" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="54" font-weight="700" fill="#16181D">工作的时候，总会想拿手机。</text>
+  <text x="96" y="364" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#4E545E">静刻 QuietTick：把没被手机打断的时间，累计成你的专注</text>
   <rect x="96" y="418" width="430" height="58" rx="12" fill="url(#accent)"/>
   <text x="124" y="456" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">纯本地 · 绝对静音 · 运行时零联网</text>
   <g font-family="Segoe UI, sans-serif" font-size="20" fill="#6B7280">

@@ -1,7 +1,7 @@
 /**
  * 本地检测引擎（离席 + 手机版）：
  * FaceLandmarker 判断人是否在镜头前；ObjectDetector + EfficientDet-Lite0 检测手机。
- * 不判定坐姿（驼背/前倾/歪斜等已移除）。视频帧只在内存处理，不上传、不落盘。
+ * 视频帧只在内存处理，不上传、不落盘。
  */
 import { FaceLandmarker, ObjectDetector, FilesetResolver } from '@mediapipe/tasks-vision';
 import { sleep, clamp } from './utils.js';
@@ -156,7 +156,7 @@ export class FocusDetector {
     };
   }
 
-  /** 只判「在 / 离席」，不再对坐姿做任何评价；写作业模式放宽离席容忍 */
+  /** 只判「在 / 离席」；写作业模式放宽离席容忍 */
   _evaluate(f) {
     const det = this.settings.detection || {};
     const th = det.thresholds || {};

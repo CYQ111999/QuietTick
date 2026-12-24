@@ -29,7 +29,7 @@ const PAGE_META = {
   help: ['帮助', '使用说明与隐私说明']
 };
 
-// 旧版本遗留的姿态类记录不再展示，避免继续输出「驼背/前倾」等已移除状态
+// 过滤旧版本遗留的状态记录，只展示当前口径
 const LEGACY_STATES = new Set(['hunchback', 'lean', 'tilt', 'lookdown', 'offscreen', 'distracted']);
 const activeRecords = (list) => (Array.isArray(list) ? list : []).filter((r) => !LEGACY_STATES.has(r.state));
 

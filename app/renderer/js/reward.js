@@ -32,7 +32,7 @@ export function gradeFor({ studySec, monitoredSec, quality, phoneCount }) {
   return 'C';
 }
 
-/** 激励话语：按评级与手机情况给出有温度的反馈，不评判坐姿 */
+/** 激励话语：按评级与手机情况给出有温度的反馈 */
 export function praiseFor({ grade, studySec, phoneCount, quality, motivation }) {
   const min = Math.round(studySec / 60);
   const streak = num(motivation?.streak);

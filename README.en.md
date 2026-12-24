@@ -4,7 +4,9 @@
 
 # QuietTick
 
-**Silent Focus Tracking · Only Phone Use & Absence**
+**At work, you keep reaching for your phone.**
+
+One quick scroll turns into fifteen minutes, and by the time you look up, half the day is gone — with no idea where it went. QuietTick helps you keep an eye on it: quietly counting every pickup and every minute in the background, so the time you didn't spend on your phone adds up to real focus.
 
 [中文](README.md) · [English](README.en.md)
 
@@ -22,9 +24,14 @@
 
 ---
 
-## Why QuietTick
+## How It Helps
 
-What actually breaks a study session is not posture — it is picking up your phone. QuietTick uses your webcam to measure **phone use** and **absence** only; everything else counts as effective focus. Stop a session and claim a reward report with animated cumulative focus growth.
+A timer tells you how long you sat at your desk, but not how many times you reached for your phone or how much of that time was real focus. QuietTick points the camera at your desk and hands, measures **phone use** and **absence**, and counts everything else as effective focus:
+
+- **Stay quiet**: zero sound, zero system notifications, no focus-stealing popups — made for shared studios and libraries.
+- **Stay in flow**: runs in the background; switching pages or hiding the window never interrupts tracking.
+- **See it add up**: cumulative total focus is the one headline metric, settled with a game-like reward report when you stop.
+- **Stay private**: video frames are processed in memory on this device only; zero runtime network requests.
 
 <div align="center">
   <img src="docs/assets/app-preview-en.png" width="880" alt="QuietTick Live Monitor">
@@ -93,7 +100,6 @@ Webcam frame (in-memory)
 ```
 
 - No window titles, no screen scraping: watching a study video in a media app is never flagged.
-- No posture scoring: slouching or looking down to write is never penalized.
 - One single source of truth: every mission, streak, badge and report uses the same daily stats.
 
 ---
