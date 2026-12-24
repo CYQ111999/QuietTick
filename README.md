@@ -56,7 +56,7 @@
 
 ### 方式一：下载安装包（推荐）
 
-前往 [Releases](https://github.com/CYQ111999/QuietTick/releases) 下载 Windows `.exe` 安装包，双击安装后从桌面快捷方式启动。
+前往 [Releases](https://github.com/CYQ111999/QuietTick/releases) 查看 Windows 发布包；便携版解压后直接运行 `静刻 QuietTick.exe`，数据与缓存固定保存在程序所在目录的 `data/` 下（不写 C 盘 AppData）。
 
 ### 方式二：源码运行
 

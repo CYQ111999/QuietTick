@@ -53,7 +53,7 @@ What actually breaks a study session is not posture — it is picking up your ph
 
 ### Binary release
 
-Download the Windows installer from [Releases](https://github.com/CYQ111999/QuietTick/releases).
+Check [Releases](https://github.com/CYQ111999/QuietTick/releases) for Windows builds. The portable build runs `静刻 QuietTick.exe` directly and keeps all data in `data/` next to the executable (no AppData writes).
 
 ### From source (Node.js 18+)
 
